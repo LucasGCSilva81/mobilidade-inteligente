@@ -27,7 +27,7 @@ header {
 
 nav {
     display: flex;
-    align-items: center;    
+    align-items: center;
     gap: 30px;
 }
 
@@ -251,7 +251,7 @@ p {
     border-radius: 20px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
     transition: 0.4s;
-    cursor: pointer;    
+    cursor: pointer;
 }
 
 .card-blog:hover {
@@ -288,7 +288,7 @@ p {
 #contato h2 {
     font-size: 40px;
     color: #161a49;
-    margin: 20px 0;    
+    margin: 20px 0;
 }
 
 #contato P {
@@ -351,7 +351,7 @@ p {
 
 .footer-brand h3 {
     font-size: 28px;
-    margin-bottom: 15px;    
+    margin-bottom: 15px;
 }
 
 .footer-brand P {
@@ -402,7 +402,60 @@ p {
 
 
 
+@media screen and (max-width: 768px) {
+
+nav {
+flex-direction: column;
+gap: 20px;
+}
+
+.hero {
+flex-direction: column;
+text-align: center;
+gap: 40px;
+}
+
+.img-logo {
+width: 100%;
+max-width: 350px;
+}
+
+h1 {
+font-size: 38px;
+max-width: 100%;
+}
+
+p {
+max-width: 100%;
+}
+
+#sobre {
+flex-direction: column;
+text-align: center;
+}
 
 
+.estatisticas {
+grid-template-columns: 1fr;
+}
 
+.footer-container {
+flex-direction: column;
+text-align: center;
+}
 
+.card-servico,
+.card-blog,
+.card-contato {
+width: 100%;
+max-width: 350px;
+}
+
+#servicos h2,
+#sobre h2,
+#blog h2,
+#contato h2 {
+font-size: 32px;
+}
+
+}
