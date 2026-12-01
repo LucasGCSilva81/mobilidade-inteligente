@@ -280,4 +280,129 @@ p {
     color: #4cb538;
 }
 
+#contato {
+    padding: 100px 6%;
+    text-align: center;
+}
+
+#contato h2 {
+    font-size: 40px;
+    color: #161a49;
+    margin: 20px 0;    
+}
+
+#contato P {
+    margin: 0 auto 40px;
+}
+
+.contato-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.card-contato {
+    width: 260px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: 0.4s;
+    cursor: pointer;
+}
+
+.card-contato:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.12);
+    border: 1px solid #6fbf44;
+}
+
+.card-contato h3 {
+    color: #161a49;
+    margin-bottom: 15px;
+    font-size: 22px;
+}
+
+.card-contato p {
+    margin: 0;
+    max-width: 100%;
+    font-size: 16px;
+}
+
+.footer {
+    background: #161a49;
+    color: white;
+    padding: 60px 6% 30px;
+}
+
+.footer-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 50px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+}
+
+.footer-brand {
+    flex: 1;
+    min-width: 250px;
+}
+
+.footer-brand h3 {
+    font-size: 28px;
+    margin-bottom: 15px;    
+}
+
+.footer-brand P {
+    color: #d4d4d4;
+    max-width: 350px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-links h4 {
+    margin-bottom: 15px;
+}
+
+.footer-links a {
+    text-decoration: none;
+    color: #d4d4d4;
+    transition: 0.3s;
+}
+
+.footer-links a:hover {
+    color: #6fbf44;
+}
+
+.footer-contato h4 {
+    margin-bottom: 15px;
+}
+
+.footer-contato P {
+    color: #d4d4d4;
+    margin-bottom: 10px;
+    max-width: 100%;
+}
+
+.footer-copy {
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    padding-top: 20px;
+    text-align: center;
+}
+
+.footer-copy p {
+    color: #d4d4d4;
+    max-width: 100%;
+}
+
+
+
+
+
+
 
