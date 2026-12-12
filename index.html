@@ -96,7 +96,7 @@
             </div>
         </section>
 
-        <section id="blog">
+        <section id="blog" class="hidden">
 
             <h2>Últimas Notícias</h2>
 
@@ -161,20 +161,30 @@
 
         </section>
 
-         <button id="chat-button">
+        <button id="chat-button">
             💬
         </button>
 
         <div id="chat-box">
-            
+
             <div class="chat-header">
                 Sofia • Assistente Virtual
             </div>
 
-            <div class="chat-body">
+            <div class="chat-body" id="chat-body">
                 <p>Olá 👋<br>
-                Sou a Sofia.</p>   
+
+                    Sou a Sofia.</p>
                 <p>Como posso ajudar hoje?</p>
+                <button class="chat-option" data-target="servicos">🚗 Conhecer Serviços</button>
+                <button class="chat-option" data-target="sobre">🌎 Sobre a Empresa</button>
+                <button class="chat-option" data-target="blog">📰 Últimas Notícias</button>
+                <button class="chat-option" data-target="contato">📞 Falar Conosco</button>
+            </div>
+
+            <div class="chat-footer">
+                <input type="text" id="chat-input" placeholder="Digite sua mensagem...">
+                <button id="chat-send">Enviar</button>
             </div>
         </div>
 
@@ -192,7 +202,7 @@
             <div class="footer-links">
                 <h4>Links Rápidos</h4>
 
-                <a href="#sericos">Serivços</a>
+                <a href="#servicos">Serviços</a>
                 <a href="#sobre">Sobre</a>
                 <a href="#blog">Blog</a>
                 <a href="#contato">Contato</a>
@@ -213,10 +223,10 @@
         <div class="footer-copy">
             <p>&copy; 2026 Move City. Todos os direitos reservados.</p>
         </div>
-      
+
 
     </footer>
-    
+
     <script src="./script.js"></script>
 </body>
 
