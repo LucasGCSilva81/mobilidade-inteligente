@@ -46,20 +46,6 @@ function iniciarChat() {
     const chatSend =
         document.getElementById("chat-send");
 
-    chatButton.addEventListener("click", () => {
-
-        if (chatBox.style.display === "block") {
-
-            chatBox.style.display = "none";
-
-        } else {
-
-            chatBox.style.display = "block";
-
-        }
-
-    });
-
     const respostas = {
 
         servicos:
@@ -75,6 +61,66 @@ function iniciarChat() {
             "Você pode entrar em contato pelo e-mail contato@movecity.com.br ou pelo telefone (31) 99999-9999."
 
     };
+
+    function adicionarMensagem(remetente, texto) {
+
+        chatBody.innerHTML += `
+            <p>
+                <strong>${remetente}:</strong>
+                ${texto}
+            </p>
+        `;
+
+        chatBody.scrollTop =
+            chatBody.scrollHeight;
+
+    }
+
+    function mostrarDigitando() {
+
+        const digitando =
+            document.createElement("p");
+
+        digitando.id = "digitando";
+
+        digitando.innerHTML = `
+            <strong>Sofia:</strong>
+
+            <div class="typing-indicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        `;
+
+        chatBody.appendChild(digitando);
+
+        chatBody.scrollTop =
+            chatBody.scrollHeight;
+
+    }
+
+    function removerDigitando() {
+
+        document
+            .getElementById("digitando")
+            ?.remove();
+
+    }
+
+    chatButton.addEventListener("click", () => {
+
+        if (chatBox.style.display === "block") {
+
+            chatBox.style.display = "none";
+
+        } else {
+
+            chatBox.style.display = "block";
+
+        }
+
+    });
 
     const chatOptions =
         document.querySelectorAll(".chat-option");
@@ -110,19 +156,12 @@ function iniciarChat() {
                 respostas[sectionId] ||
                 "Desculpe, ainda não tenho uma resposta para esse assunto.";
 
-            chatBody.innerHTML += `
-                <p>
-                    <strong>Você:</strong>
-                    ${textoBotao}
-                </p>
-            `;
+            adicionarMensagem(
+                "Você",
+                textoBotao
+            );
 
-            chatBody.innerHTML += `
-                <p>
-                    <strong>Sofia:</strong>
-                    ${resposta}
-                </p>
-            `;
+            mostrarDigitando();
 
             const offset = 100;
 
@@ -134,14 +173,22 @@ function iniciarChat() {
                 behavior: "smooth"
             });
 
-            chatBody.scrollTop =
-                chatBody.scrollHeight;
+            setTimeout(() => {
+
+                removerDigitando();
+
+                adicionarMensagem(
+                    "Sofia",
+                    resposta
+                );
+
+            }, 1500);
 
             setTimeout(() => {
 
                 chatBox.style.display = "none";
 
-            }, 800);
+            }, 2500);
 
             setTimeout(() => {
 
@@ -160,12 +207,10 @@ function iniciarChat() {
 
         if (!mensagem) return;
 
-        chatBody.innerHTML += `
-            <p>
-                <strong>Você:</strong>
-                ${mensagem}
-            </p>
-        `;
+        adicionarMensagem(
+            "Você",
+            mensagem
+        );
 
         let resposta =
             "Desculpe, ainda não entendi sua pergunta.";
@@ -212,17 +257,20 @@ function iniciarChat() {
 
         }
 
-        chatBody.innerHTML += `
-            <p>
-                <strong>Sofia:</strong>
-                ${resposta}
-            </p>
-        `;
+        mostrarDigitando();
+
+        setTimeout(() => {
+
+            removerDigitando();
+
+            adicionarMensagem(
+                "Sofia",
+                resposta
+            );
+
+        }, 1500);
 
         chatInput.value = "";
-
-        chatBody.scrollTop =
-            chatBody.scrollHeight;
 
     }
 
