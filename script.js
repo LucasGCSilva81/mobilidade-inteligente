@@ -1,35 +1,55 @@
-const observer = new IntersectionObserver((entries) => {
+const hiddenElements = document.querySelectorAll(".hidden");
 
-    entries.forEach((entry) => {
+if ("IntersectionObserver" in window) {
 
-        if (entry.isIntersecting) {
-            entry.target.classList.add("show");
-        }
+    const observer = new IntersectionObserver((entries) => {
+
+        entries.forEach((entry) => {
+
+            if (entry.isIntersecting) {
+
+                entry.target.classList.add("show");
+
+                observer.unobserve(entry.target);
+
+            }
+
+        });
 
     });
 
-});
+    hiddenElements.forEach((element) => {
+        observer.observe(element);
+    });
 
-const hiddenElements =
-    document.querySelectorAll(".hidden");
+} else {
 
-hiddenElements.forEach((element) => {
-    observer.observe(element);
-});
+    hiddenElements.forEach((element) => {
+        element.classList.add("show");
+    });
 
-const chatButton =
-    document.getElementById("chat-button");
+}
 
-const chatBox =
-    document.getElementById("chat-box");
+const chatButton = document.getElementById("chat-button");
 
-const chatBody =
-    document.getElementById("chat-body");
+const chatBox = document.getElementById("chat-box");
 
-if (!chatButton || !chatBox || !chatBody) {
+const chatBody = document.getElementById("chat-body");
+
+const chatInput = document.getElementById("chat-input");
+
+const chatSend = document.getElementById("chat-send");
+
+if (
+    !chatButton ||
+    !chatBox ||
+    !chatBody ||
+    !chatInput ||
+    !chatSend
+) {
 
     console.error(
-        "Erro: elementos do chat não encontrados."
+        "Erro: um ou mais elementos do chat não foram encontrados."
     );
 
 } else {
@@ -40,11 +60,12 @@ if (!chatButton || !chatBox || !chatBody) {
 
 function iniciarChat() {
 
-    const chatInput =
-        document.getElementById("chat-input");
+    let sofiaDigitando = false;
 
-    const chatSend =
-        document.getElementById("chat-send");
+    let temporizadorFechamento = null;
+
+    const chatOptions =
+        document.querySelectorAll(".chat-option");
 
     const respostas = {
 
@@ -62,77 +83,265 @@ function iniciarChat() {
 
     };
 
+    function rolarConversa() {
+
+        chatBody.scrollTop = chatBody.scrollHeight;
+
+    }
+
     function adicionarMensagem(remetente, texto) {
 
-        chatBody.innerHTML += `
-            <p>
-                <strong>${remetente}:</strong>
-                ${texto}
-            </p>
-        `;
+        const mensagem = document.createElement("div");
 
-        chatBody.scrollTop =
-            chatBody.scrollHeight;
+        mensagem.classList.add("chat-message");
+
+        const nome = document.createElement("strong");
+
+        nome.textContent = remetente + ":";
+
+        const conteudo = document.createElement("span");
+
+        conteudo.textContent = texto;
+
+        mensagem.appendChild(nome);
+        mensagem.appendChild(conteudo);
+
+        if (remetente === "Você") {
+
+            mensagem.classList.add("user-message");
+
+            chatBody.appendChild(mensagem);
+
+        } else {
+
+            mensagem.classList.add("sofia-message");
+
+            const container = document.createElement("div");
+
+            container.classList.add("sofia-message-container");
+
+            const avatar = document.createElement("img");
+
+            avatar.src = "./assets/sofia-avatar.png";
+
+            avatar.alt = "Sofia";
+
+            avatar.classList.add("sofia-avatar-message");
+
+            container.appendChild(avatar);
+            container.appendChild(mensagem);
+
+            chatBody.appendChild(container);
+
+        }
+
+        rolarConversa();
 
     }
 
     function mostrarDigitando() {
 
-        const digitando =
-            document.createElement("p");
+    removerDigitando();
 
-        digitando.id = "digitando";
+    const container = document.createElement("div");
 
-        digitando.innerHTML = `
-            <strong>Sofia:</strong>
+    container.id = "digitando";
 
-            <div class="typing-indicator">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        `;
+    container.classList.add("sofia-message-container");
 
-        chatBody.appendChild(digitando);
+    const avatar = document.createElement("img");
 
-        chatBody.scrollTop =
-            chatBody.scrollHeight;
+    avatar.src = "./assets/sofia-avatar.png";
+
+    avatar.alt = "Sofia";
+
+    avatar.classList.add("sofia-avatar-message");
+
+    const mensagem = document.createElement("div");
+
+    mensagem.classList.add(
+        "chat-message",
+        "sofia-message",
+        "typing-message"
+    );
+
+    const nome = document.createElement("strong");
+
+    nome.textContent = "Sofia:";
+
+    const indicador = document.createElement("div");
+
+    indicador.classList.add("typing-indicator");
+
+    indicador.setAttribute(
+        "aria-label",
+        "Sofia está digitando"
+    );
+
+    for (let i = 0; i < 3; i++) {
+
+        const bolinha = document.createElement("span");
+
+        bolinha.setAttribute("aria-hidden", "true");
+
+        indicador.appendChild(bolinha);
 
     }
+
+    mensagem.appendChild(nome);
+    mensagem.appendChild(indicador);
+
+    container.appendChild(avatar);
+    container.appendChild(mensagem);
+
+    chatBody.appendChild(container);
+
+    rolarConversa();
+
+}
 
     function removerDigitando() {
 
-        document
-            .getElementById("digitando")
-            ?.remove();
+        const indicador =
+            document.getElementById("digitando");
+
+        if (indicador) {
+
+            indicador.remove();
+
+        }
 
     }
 
+    function atualizarControles() {
+
+        chatSend.disabled = sofiaDigitando;
+
+        chatInput.disabled = sofiaDigitando;
+
+        chatOptions.forEach((button) => {
+
+            button.disabled = sofiaDigitando;
+
+        });
+
+    }
+
+    function cancelarFechamento() {
+
+        if (temporizadorFechamento !== null) {
+
+            clearTimeout(temporizadorFechamento);
+
+            temporizadorFechamento = null;
+
+        }
+
+    }
+
+    function abrirChat() {
+
+        cancelarFechamento();
+
+        chatBox.style.display = "flex";
+
+        chatButton.setAttribute(
+            "aria-expanded",
+            "true"
+        );
+
+        rolarConversa();
+
+        if (!sofiaDigitando) {
+
+            chatInput.focus();
+
+        }
+
+    }
+
+    function fecharChat() {
+
+        cancelarFechamento();
+
+        chatBox.style.display = "none";
+
+        chatButton.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+    chatButton.setAttribute("aria-controls", "chat-box");
+
+    chatButton.setAttribute("aria-expanded", "false");
+
     chatButton.addEventListener("click", () => {
 
-        if (chatBox.style.display === "block") {
+        if (chatBox.style.display === "flex") {
 
-            chatBox.style.display = "none";
+            fecharChat();
 
         } else {
 
-            chatBox.style.display = "block";
+            abrirChat();
 
         }
 
     });
 
-    const chatOptions =
-        document.querySelectorAll(".chat-option");
+    function responderSofia(resposta, fecharDepois = false) {
+
+        if (sofiaDigitando) {
+
+            return;
+
+        }
+
+        sofiaDigitando = true;
+
+        atualizarControles();
+
+        mostrarDigitando();
+
+        setTimeout(() => {
+
+            removerDigitando();
+
+            adicionarMensagem("Sofia", resposta);
+
+            sofiaDigitando = false;
+
+            atualizarControles();
+
+            if (fecharDepois) {
+
+                temporizadorFechamento = setTimeout(() => {
+
+                    fecharChat();
+
+                }, 1000);
+
+            }
+
+        }, 1500);
+
+    }
 
     chatOptions.forEach((button) => {
 
         button.addEventListener("click", () => {
 
-            button.disabled = true;
+            if (sofiaDigitando) {
 
-            const sectionId =
-                button.dataset.target;
+                return;
+
+            }
+
+            cancelarFechamento();
+
+            const sectionId = button.dataset.target;
 
             const section =
                 document.getElementById(sectionId);
@@ -146,8 +355,6 @@ function iniciarChat() {
                     `Seção "${sectionId}" não encontrada.`
                 );
 
-                button.disabled = false;
-
                 return;
 
             }
@@ -156,142 +363,139 @@ function iniciarChat() {
                 respostas[sectionId] ||
                 "Desculpe, ainda não tenho uma resposta para esse assunto.";
 
-            adicionarMensagem(
-                "Você",
-                textoBotao
-            );
+            adicionarMensagem("Você", textoBotao);
 
-            mostrarDigitando();
+            responderSofia(resposta, true);
 
-            const offset = 100;
+            const header = document.querySelector("header");
+
+            const offset = header
+                ? header.getBoundingClientRect().height + 10
+                : 100;
 
             const topPosition =
-                section.offsetTop - offset;
+                section.getBoundingClientRect().top +
+                window.scrollY -
+                offset;
 
             window.scrollTo({
-                top: topPosition,
+
+                top: Math.max(0, topPosition),
+
                 behavior: "smooth"
+
             });
-
-            setTimeout(() => {
-
-                removerDigitando();
-
-                adicionarMensagem(
-                    "Sofia",
-                    resposta
-                );
-
-            }, 1500);
-
-            setTimeout(() => {
-
-                chatBox.style.display = "none";
-
-            }, 2500);
-
-            setTimeout(() => {
-
-                button.disabled = false;
-
-            }, 1000);
 
         });
 
     });
 
-    function responderMensagem() {
+    function obterResposta(mensagem) {
 
-        const mensagem =
-            chatInput.value.trim();
-
-        if (!mensagem) return;
-
-        adicionarMensagem(
-            "Você",
-            mensagem
-        );
-
-        let resposta =
-            "Desculpe, ainda não entendi sua pergunta.";
-
-        const texto =
-            mensagem.toLowerCase();
+        const texto = mensagem
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
 
         if (
-            texto.includes("serviço") ||
-            texto.includes("servicos") ||
-            texto.includes("transporte")
+            texto.includes("servico") ||
+            texto.includes("transporte") ||
+            texto.includes("entrega")
         ) {
 
-            resposta =
-                "Oferecemos transporte urbano, corporativo e entregas expressas.";
+            return (
+                "Oferecemos transporte urbano, " +
+                "transporte corporativo e entregas expressas."
+            );
 
-        } else if (
+        }
+
+        if (
             texto.includes("empresa") ||
             texto.includes("sobre") ||
-            texto.includes("história")
+            texto.includes("historia")
         ) {
 
-            resposta =
-                "A Move City nasceu com a missão de transformar a mobilidade urbana através da tecnologia.";
+            return (
+                "A Move City nasceu com a missão de " +
+                "transformar a mobilidade urbana através da tecnologia."
+            );
 
-        } else if (
+        }
+
+        if (
             texto.includes("contato") ||
             texto.includes("telefone") ||
             texto.includes("email") ||
             texto.includes("e-mail")
         ) {
 
-            resposta =
-                "Você pode falar conosco pelo e-mail contato@movecity.com.br ou pelo telefone (31) 99999-9999.";
-
-        } else if (
-            texto.includes("blog") ||
-            texto.includes("notícias") ||
-            texto.includes("noticias")
-        ) {
-
-            resposta =
-                "Temos conteúdos sobre mobilidade, sustentabilidade e tendências do mercado.";
+            return (
+                "Você pode falar conosco pelo e-mail " +
+                "contato@movecity.com.br ou pelo telefone " +
+                "(31) 99999-9999."
+            );
 
         }
 
-        mostrarDigitando();
+        if (
+            texto.includes("blog") ||
+            texto.includes("noticia")
+        ) {
 
-        setTimeout(() => {
-
-            removerDigitando();
-
-            adicionarMensagem(
-                "Sofia",
-                resposta
+            return (
+                "Temos conteúdos sobre mobilidade, " +
+                "sustentabilidade e tendências do mercado."
             );
 
-        }, 1500);
+        }
+
+        return "Desculpe, ainda não entendi sua pergunta.";
+
+    }
+
+    function responderMensagem() {
+
+        if (sofiaDigitando) {
+
+            return;
+
+        }
+
+        const mensagem = chatInput.value.trim();
+
+        if (!mensagem) {
+
+            chatInput.focus();
+
+            return;
+
+        }
+
+        cancelarFechamento();
+
+        adicionarMensagem("Você", mensagem);
 
         chatInput.value = "";
 
-    }
+        const resposta = obterResposta(mensagem);
 
-    if (chatSend && chatInput) {
-
-        chatSend.addEventListener(
-            "click",
-            responderMensagem
-        );
-
-        chatInput.addEventListener(
-            "keypress",
-            (event) => {
-
-                if (event.key === "Enter") {
-                    responderMensagem();
-                }
-
-            }
-        );
+        responderSofia(resposta);
 
     }
+
+    chatSend.addEventListener("click", responderMensagem);
+
+    chatInput.addEventListener("keydown", (event) => {
+
+        if (event.key === "Enter" && !event.isComposing) {
+
+            event.preventDefault();
+
+            responderMensagem();
+
+        }
+
+    });
 
 }
