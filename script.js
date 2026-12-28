@@ -31,14 +31,11 @@ if ("IntersectionObserver" in window) {
 }
 
 const chatButton = document.getElementById("chat-button");
-
 const chatBox = document.getElementById("chat-box");
-
 const chatBody = document.getElementById("chat-body");
-
 const chatInput = document.getElementById("chat-input");
-
 const chatSend = document.getElementById("chat-send");
+const chatClear = document.getElementById("chat-clear");
 
 if (
     !chatButton ||
@@ -60,12 +57,17 @@ if (
 
 function iniciarChat() {
 
+    const CHAVE_HISTORICO = "moveCitySofiaHistorico";
+
+    const LIMITE_HISTORICO = 100;
+
+    let historico = [];
+
     let sofiaDigitando = false;
 
     let temporizadorFechamento = null;
 
-    const chatOptions =
-        document.querySelectorAll(".chat-option");
+    const chatOptions = document.querySelectorAll(".chat-option");
 
     const respostas = {
 
@@ -89,7 +91,32 @@ function iniciarChat() {
 
     }
 
-    function adicionarMensagem(remetente, texto) {
+    function salvarHistorico() {
+
+        try {
+
+            localStorage.setItem(
+                CHAVE_HISTORICO,
+                JSON.stringify(historico)
+            );
+
+        } catch (erro) {
+
+            console.warn(
+                "Não foi possível salvar o histórico da Sofia.",
+                erro
+            );
+
+        }
+
+    }
+
+    function adicionarMensagem(
+        remetente,
+        texto,
+        horarioOriginal = null,
+        salvar = true
+    ) {
 
         const mensagem = document.createElement("div");
 
@@ -103,8 +130,21 @@ function iniciarChat() {
 
         conteudo.textContent = texto;
 
+        const horario = document.createElement("small");
+
+        const horaMensagem = horarioOriginal ||
+            new Date().toLocaleTimeString("pt-BR", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+        horario.textContent = horaMensagem;
+
+        horario.classList.add("chat-time");
+
         mensagem.appendChild(nome);
         mensagem.appendChild(conteudo);
+        mensagem.appendChild(horario);
 
         if (remetente === "Você") {
 
@@ -122,7 +162,7 @@ function iniciarChat() {
 
             const avatar = document.createElement("img");
 
-            avatar.src = "./assets/sofia-avatar.png";
+            avatar.src = "./assets/sofia-avatar.webp";
 
             avatar.alt = "Sofia";
 
@@ -135,81 +175,144 @@ function iniciarChat() {
 
         }
 
+        if (salvar) {
+
+            historico.push({
+                remetente: remetente,
+                texto: texto,
+                horario: horaMensagem
+            });
+
+            if (historico.length > LIMITE_HISTORICO) {
+
+                historico = historico.slice(-LIMITE_HISTORICO);
+
+            }
+
+            salvarHistorico();
+
+        }
+
         rolarConversa();
 
     }
 
-    function mostrarDigitando() {
+    function carregarHistorico() {
 
-    removerDigitando();
+        try {
 
-    const container = document.createElement("div");
+            const dados = localStorage.getItem(CHAVE_HISTORICO);
 
-    container.id = "digitando";
+            if (!dados) return;
 
-    container.classList.add("sofia-message-container");
+            const mensagens = JSON.parse(dados);
 
-    const avatar = document.createElement("img");
+            if (!Array.isArray(mensagens)) return;
 
-    avatar.src = "./assets/sofia-avatar.png";
+            historico = mensagens.filter((item) => {
 
-    avatar.alt = "Sofia";
+                return (
+                    item &&
+                    (item.remetente === "Você" ||
+                     item.remetente === "Sofia") &&
+                    typeof item.texto === "string" &&
+                    typeof item.horario === "string"
+                );
 
-    avatar.classList.add("sofia-avatar-message");
+            }).slice(-LIMITE_HISTORICO);
 
-    const mensagem = document.createElement("div");
+            historico.forEach((item) => {
 
-    mensagem.classList.add(
-        "chat-message",
-        "sofia-message",
-        "typing-message"
-    );
+                adicionarMensagem(
+                    item.remetente,
+                    item.texto,
+                    item.horario,
+                    false
+                );
 
-    const nome = document.createElement("strong");
+            });
 
-    nome.textContent = "Sofia:";
+        } catch (erro) {
 
-    const indicador = document.createElement("div");
+            console.warn(
+                "Não foi possível recuperar o histórico da Sofia.",
+                erro
+            );
 
-    indicador.classList.add("typing-indicator");
-
-    indicador.setAttribute(
-        "aria-label",
-        "Sofia está digitando"
-    );
-
-    for (let i = 0; i < 3; i++) {
-
-        const bolinha = document.createElement("span");
-
-        bolinha.setAttribute("aria-hidden", "true");
-
-        indicador.appendChild(bolinha);
+        }
 
     }
 
-    mensagem.appendChild(nome);
-    mensagem.appendChild(indicador);
-
-    container.appendChild(avatar);
-    container.appendChild(mensagem);
-
-    chatBody.appendChild(container);
-
-    rolarConversa();
-
-}
-
     function removerDigitando() {
 
-        const indicador =
-            document.getElementById("digitando");
+        const indicador = document.getElementById("digitando");
 
         if (indicador) {
 
             indicador.remove();
 
         }
+
+    }
+
+    function mostrarDigitando() {
+
+        removerDigitando();
+
+        const container = document.createElement("div");
+
+        container.id = "digitando";
+
+        container.classList.add("sofia-message-container");
+
+        const avatar = document.createElement("img");
+
+        avatar.src = "./assets/sofia-avatar.webp";
+
+        avatar.alt = "Sofia";
+
+        avatar.classList.add("sofia-avatar-message");
+
+        const mensagem = document.createElement("div");
+
+        mensagem.classList.add(
+            "chat-message",
+            "sofia-message",
+            "typing-message"
+        );
+
+        const nome = document.createElement("strong");
+
+        nome.textContent = "Sofia:";
+
+        const indicador = document.createElement("div");
+
+        indicador.classList.add("typing-indicator");
+
+        indicador.setAttribute(
+            "aria-label",
+            "Sofia está digitando"
+        );
+
+        for (let i = 0; i < 3; i++) {
+
+            const bolinha = document.createElement("span");
+
+            bolinha.setAttribute("aria-hidden", "true");
+
+            indicador.appendChild(bolinha);
+
+        }
+
+        mensagem.appendChild(nome);
+        mensagem.appendChild(indicador);
+
+        container.appendChild(avatar);
+        container.appendChild(mensagem);
+
+        chatBody.appendChild(container);
+
+        rolarConversa();
 
     }
 
@@ -224,6 +327,12 @@ function iniciarChat() {
             button.disabled = sofiaDigitando;
 
         });
+
+        if (chatClear) {
+
+            chatClear.disabled = sofiaDigitando;
+
+        }
 
     }
 
@@ -245,10 +354,7 @@ function iniciarChat() {
 
         chatBox.style.display = "flex";
 
-        chatButton.setAttribute(
-            "aria-expanded",
-            "true"
-        );
+        chatButton.setAttribute("aria-expanded", "true");
 
         rolarConversa();
 
@@ -266,15 +372,11 @@ function iniciarChat() {
 
         chatBox.style.display = "none";
 
-        chatButton.setAttribute(
-            "aria-expanded",
-            "false"
-        );
+        chatButton.setAttribute("aria-expanded", "false");
 
     }
 
     chatButton.setAttribute("aria-controls", "chat-box");
-
     chatButton.setAttribute("aria-expanded", "false");
 
     chatButton.addEventListener("click", () => {
@@ -293,11 +395,7 @@ function iniciarChat() {
 
     function responderSofia(resposta, fecharDepois = false) {
 
-        if (sofiaDigitando) {
-
-            return;
-
-        }
+        if (sofiaDigitando) return;
 
         sofiaDigitando = true;
 
@@ -333,21 +431,15 @@ function iniciarChat() {
 
         button.addEventListener("click", () => {
 
-            if (sofiaDigitando) {
-
-                return;
-
-            }
+            if (sofiaDigitando) return;
 
             cancelarFechamento();
 
             const sectionId = button.dataset.target;
 
-            const section =
-                document.getElementById(sectionId);
+            const section = document.getElementById(sectionId);
 
-            const textoBotao =
-                button.textContent.trim();
+            const textoBotao = button.textContent.trim();
 
             if (!section) {
 
@@ -379,11 +471,8 @@ function iniciarChat() {
                 offset;
 
             window.scrollTo({
-
                 top: Math.max(0, topPosition),
-
                 behavior: "smooth"
-
             });
 
         });
@@ -395,7 +484,56 @@ function iniciarChat() {
         const texto = mensagem
             .toLowerCase()
             .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "");
+            .replace(/[\u0300-\u036f]/g, "")
+            .trim();
+
+        if (texto.includes("bom dia")) {
+
+            return "Bom dia! Seja bem-vindo à Move City. Como posso ajudar você hoje?";
+
+        }
+
+        if (texto.includes("boa tarde")) {
+
+            return "Boa tarde! É um prazer receber você. Como posso ajudar?";
+
+        }
+
+        if (texto.includes("boa noite")) {
+
+            return "Boa noite! Seja bem-vindo à Move City. Em que posso ajudar?";
+
+        }
+
+        if (
+            texto === "oi" ||
+            texto === "ola" ||
+            texto === "e ai" ||
+            texto === "hey"
+        ) {
+
+            return "Olá! Eu sou a Sofia, assistente virtual da Move City. Como posso ajudar você?";
+
+        }
+
+        if (
+            texto.includes("obrigado") ||
+            texto.includes("obrigada") ||
+            texto.includes("valeu")
+        ) {
+
+            return "Por nada! Estou aqui para ajudar sempre que precisar.";
+
+        }
+
+        if (
+            texto.includes("tchau") ||
+            texto.includes("ate logo")
+        ) {
+
+            return "Até logo! Foi um prazer conversar com você. Volte sempre!";
+
+        }
 
         if (
             texto.includes("servico") ||
@@ -403,10 +541,7 @@ function iniciarChat() {
             texto.includes("entrega")
         ) {
 
-            return (
-                "Oferecemos transporte urbano, " +
-                "transporte corporativo e entregas expressas."
-            );
+            return "Oferecemos transporte urbano, transporte corporativo e entregas expressas.";
 
         }
 
@@ -416,10 +551,7 @@ function iniciarChat() {
             texto.includes("historia")
         ) {
 
-            return (
-                "A Move City nasceu com a missão de " +
-                "transformar a mobilidade urbana através da tecnologia."
-            );
+            return "A Move City nasceu com a missão de transformar a mobilidade urbana através da tecnologia.";
 
         }
 
@@ -430,11 +562,7 @@ function iniciarChat() {
             texto.includes("e-mail")
         ) {
 
-            return (
-                "Você pode falar conosco pelo e-mail " +
-                "contato@movecity.com.br ou pelo telefone " +
-                "(31) 99999-9999."
-            );
+            return "Você pode falar conosco pelo e-mail contato@movecity.com.br ou pelo telefone (31) 99999-9999.";
 
         }
 
@@ -443,24 +571,17 @@ function iniciarChat() {
             texto.includes("noticia")
         ) {
 
-            return (
-                "Temos conteúdos sobre mobilidade, " +
-                "sustentabilidade e tendências do mercado."
-            );
+            return "Temos conteúdos sobre mobilidade, sustentabilidade e tendências do mercado.";
 
         }
 
-        return "Desculpe, ainda não entendi sua pergunta.";
+        return "Ainda estou aprendendo! Você pode perguntar sobre nossos serviços, a empresa, notícias ou formas de contato.";
 
     }
 
     function responderMensagem() {
 
-        if (sofiaDigitando) {
-
-            return;
-
-        }
+        if (sofiaDigitando) return;
 
         const mensagem = chatInput.value.trim();
 
@@ -497,5 +618,48 @@ function iniciarChat() {
         }
 
     });
+
+    if (chatClear) {
+
+        chatClear.addEventListener("click", () => {
+
+            if (sofiaDigitando) return;
+
+            const confirmar = window.confirm(
+                "Deseja realmente apagar o histórico da conversa?"
+            );
+
+            if (!confirmar) return;
+
+            historico = [];
+
+            try {
+
+                localStorage.removeItem(CHAVE_HISTORICO);
+
+            } catch (erro) {
+
+                console.warn(
+                    "Não foi possível remover o histórico.",
+                    erro
+                );
+
+            }
+
+            chatBody.querySelectorAll(
+                ".chat-message, .sofia-message-container"
+            ).forEach((elemento) => {
+
+                elemento.remove();
+
+            });
+
+            rolarConversa();
+
+        });
+
+    }
+
+    carregarHistorico();
 
 }

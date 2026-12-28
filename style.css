@@ -745,3 +745,52 @@ p {
     max-width: calc(100% - 38px);
 }
 
+.chat-time {
+    font-size: 10px;
+    margin-top: 6px;
+    align-self: flex-end;
+    opacity: 0.75;
+    font-weight: 400;
+}
+
+.user-message .chat-time {
+    color: white;
+}
+
+.sofia-message .chat-time {
+    color: #4b505a;
+}
+
+.chat-header-info {
+    flex: 1;
+    min-width: 0;
+}
+
+#chat-clear:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+#chat-clear {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+    transition: 0.3s;
+    flex-shrink: 0;
+}
+
+#chat-clear:hover {
+    background: rgba(255, 255, 255, 0.35);
+}
+
+#chat-clear:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
+}
+
